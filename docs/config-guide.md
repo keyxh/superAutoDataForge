@@ -75,7 +75,7 @@
 .venv/bin/python main.py mix -n 20 --slots 4 --port 8899
 ```
 
-或者在 `common` 里写 `"slots": 6` 作为长期值。优先级是 `--slots` > `common.slots` > 池子自动算出来的值。改槽位只影响同时跑几道题，不会改端点的 `concurrency` 上限；想真正给上游降载，得改 `models.<name>.concurrency`。机制图见 [thread-config.svg](thread-config.svg) 和 [thread-round-robin.svg](thread-round-robin.svg)。
+或者在 `common` 里写 `"slots": 6` 作为长期值。优先级是 `--slots` > `common.slots` > 池子自动算出来的值。改槽位只影响同时跑几道题，不会改端点的 `concurrency` 上限；想真正给上游降载，得改 `models.<name>.concurrency`。机制图见 [thread-config.png](thread-config.png) 和 [thread-round-robin.png](thread-round-robin.png)。
 
 ## 跑什么、跑多少
 
