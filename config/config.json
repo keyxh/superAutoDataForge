@@ -1,0 +1,396 @@
+{
+  "_note": "VR 数据合成管线 - v001 开跑配置。端点池化，ask/solve/judge 共用同一批端点；pool 调度按端点 concurrency 分摊。mix = chat(H5/3D功能页+py算法) 45 / agent(env_fix+env_check 排错为主) 45 / toolcall 10 = 100 条即停。 对外模板不含真密钥：官方端点 key 为 YOUR_API_KEY_HERE，本地模型示例为 xxxxxxxx；启用哪几个就填哪几个 key，并把不用的从 api 三个角色里删掉。",
+  "api_defaults": {
+    "_note": "所有端点共享的连接参数；模型走 models，条目走 api。",
+    "timeout": 240,
+    "rpm": 0
+  },
+  "models": {
+    "_note": "对外模板：只放官方公开 API 端点与一个本地模型示例，api_key 全部留占位符，不要提交真密钥。启用哪几个就填哪几个 key，并从下方 api 三个角色里删掉不用的行（占位符会报 401）。concurrency 是该端点在 ask/solve/judge 之间共享的并发上限。",
+    "mimo": {
+      "base_url": "https://api.xiaomimimo.com/v1",
+      "api_key": "YOUR_API_KEY_HERE",
+      "model": "mimo-v2.6-flash",
+      "concurrency": 10,
+      "rpm": 0,
+      "max_tokens": 32768
+    },
+    "deepseek": {
+      "base_url": "https://api.deepseek.com/v1",
+      "api_key": "YOUR_API_KEY_HERE",
+      "model": "deepseek-chat",
+      "concurrency": 10,
+      "rpm": 0,
+      "max_tokens": 32768
+    },
+    "qwen": {
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "api_key": "YOUR_API_KEY_HERE",
+      "model": "qwen-plus",
+      "concurrency": 5,
+      "rpm": 60,
+      "max_tokens": 32768
+    },
+    "local": {
+      "base_url": "http://127.0.0.1:8080/v1",
+      "api_key": "xxxxxxxx",
+      "model": "local-model",
+      "concurrency": 2,
+      "rpm": 0,
+      "max_tokens": 32768
+    }
+  },
+  "schedule": "pool",
+  "api": {
+    "ask": [
+      {
+        "model_ref": "mimo",
+        "temperature": 0.9
+      },
+      {
+        "model_ref": "deepseek",
+        "temperature": 0.9
+      },
+      {
+        "model_ref": "qwen",
+        "temperature": 0.9
+      },
+      {
+        "model_ref": "local",
+        "temperature": 0.9
+      }
+    ],
+    "solve": [
+      {
+        "model_ref": "mimo",
+        "temperature": 0.7
+      },
+      {
+        "model_ref": "deepseek",
+        "temperature": 0.7
+      },
+      {
+        "model_ref": "qwen",
+        "temperature": 0.7
+      },
+      {
+        "model_ref": "local",
+        "temperature": 0.7
+      }
+    ],
+    "judge": [
+      {
+        "model_ref": "mimo",
+        "temperature": 0.2
+      },
+      {
+        "model_ref": "deepseek",
+        "temperature": 0.2
+      },
+      {
+        "model_ref": "qwen",
+        "temperature": 0.2
+      },
+      {
+        "model_ref": "local",
+        "temperature": 0.2
+      }
+    ]
+  },
+  "common": {
+    "output": "output",
+    "mode": "sft",
+    "n": 100,
+    "grpo_samples": 3,
+    "seed": 20261126,
+    "min_score": 60,
+    "answer_skill_path": "skills/html-aesthetic.md",
+    "_skill_note": "答题技能：填一个 .md 文件或目录（相对项目根），内容会拼到解题 system prompt 末尾；留空则不挂。"
+  },
+  "difficulty": {
+    "_note": "出题难度注入。profile=easy 让 easy 占大头；max_level 卡住上限。",
+    "profile": "easy",
+    "levels": {
+      "easy": 0.5,
+      "medium": 0.4,
+      "hard": 0.1
+    },
+    "max_level": 3
+  },
+  "chat": {
+    "_note": "chat=chatcode，全代码题。web→H5/3D 功能页为主；py→算法块。topic2 定对话侧重（功能/逻辑/日常）。",
+    "multi": 0.0,
+    "Topic": {
+      "web": 0.45,
+      "py": 0.25,
+      "java": 0.08,
+      "go": 0.06,
+      "rust": 0.06,
+      "cpp": 0.05,
+      "c": 0.03,
+      "bash": 0.02
+    },
+    "topic2": {
+      "功能开发": 0.4,
+      "逻辑chat": 0.2,
+      "日常chat": 0.2,
+      "指令遵从": 0.2
+    },
+    "api": {},
+    "topic3": {
+      "py": {
+        "算法": 0.16,
+        "backend后端": 0.16,
+        "配置与JSON解析": 0.08,
+        "orm与sql": 0.08,
+        "数据处理": 0.06,
+        "文件处理": 0.05,
+        "网络请求": 0.05,
+        "缓存与过期": 0.04,
+        "日志分析": 0.04,
+        "定时任务": 0.04,
+        "搜索与倒排": 0.03,
+        "ETL": 0.03,
+        "配置校验": 0.03,
+        "压缩归档": 0.02,
+        "加解密": 0.02,
+        "并发": 0.02,
+        "版本diff": 0.01,
+        "测试": 0.01,
+        "other": 0.07
+      },
+      "java": {
+        "后端与Spring": 0.24,
+        "算法含集合字符串": 0.2,
+        "sql_jdbc_orm": 0.1,
+        "异常日志": 0.05,
+        "缓存": 0.05,
+        "文件处理": 0.05,
+        "JVM调优": 0.04,
+        "多模块构建": 0.04,
+        "JSON序列化": 0.04,
+        "网络请求": 0.04,
+        "并发基础": 0.03,
+        "测试": 0.03,
+        "other": 0.09
+      },
+      "web": {
+        "3D产品展示": 0.0515,
+        "3D场景漫游": 0.0515,
+        "3D低多边形": 0.0515,
+        "3D粒子光效": 0.0481,
+        "3D建筑与城市": 0.0435,
+        "3D自然地貌(山川/海洋/森林)": 0.0435,
+        "3D科幻与未来场景": 0.0412,
+        "3D抽象几何与装置": 0.0389,
+        "3D玻璃拟态": 0.0366,
+        "3D等距视角": 0.0366,
+        "3D卡通角色": 0.0366,
+        "3D动物世界": 0.0435,
+        "3D交通工具与机械": 0.0343,
+        "3D生活器物": 0.032,
+        "3D美食与生活场景": 0.032,
+        "2D动物插画与卡通": 0.04,
+        "2D动物交互动画": 0.0343,
+        "2D插画与信息图": 0.0343,
+        "2D物体交互动画": 0.0343,
+        "2D数据可视化": 0.0343,
+        "2D科普可视化": 0.032,
+        "H5功能页(登录/注册/主页/表单/仪表盘)": 0.0631,
+        "H5业务页(列表/详情/订单/数据看板)": 0.04,
+        "交互动画与微交互": 0.0435,
+        "接入后端与数据交互": 0.0229
+      },
+      "cpp": {
+        "算法": 0.42,
+        "文件处理": 0.3,
+        "指针内存": 0.1,
+        "字符串": 0.08,
+        "other": 0.1
+      },
+      "c": {
+        "算法": 0.38,
+        "文件处理": 0.28,
+        "指针内存": 0.14,
+        "字符串处理": 0.1,
+        "other": 0.1
+      },
+      "go": {
+        "goroutine与channel": 0.22,
+        "服务端": 0.2,
+        "error处理": 0.1,
+        "文件IO": 0.1,
+        "网络请求": 0.1,
+        "数据序列化": 0.08,
+        "context": 0.05,
+        "测试": 0.07,
+        "other": 0.08
+      },
+      "rust": {
+        "所有权与生命周期": 0.25,
+        "服务端": 0.2,
+        "错误处理": 0.12,
+        "trait与泛型": 0.1,
+        "文件IO": 0.1,
+        "集合算法": 0.1,
+        "并发": 0.05,
+        "other": 0.08
+      },
+      "bash": {
+        "环境探测": 0.28,
+        "文件处理": 0.25,
+        "进程管理": 0.2,
+        "日志分析": 0.19,
+        "other": 0.08
+      }
+    },
+    "web_judge_steps": 2,
+    "code_judge_steps": 4,
+    "judge_max_steps": 5
+  },
+  "toolcall": {
+    "multi": 0.4,
+    "questions_per_env": 3,
+    "solve_max_steps": 10,
+    "_business_note": "业务项轮转抽取；想加就加一行，不用改代码。轮次由 multi 控制。",
+    "business": [
+      "订单查询与核对",
+      "库存扣减与校验",
+      "日志检索与统计",
+      "报表汇总与导出",
+      "文件与目录处理",
+      "配置读写与覆盖",
+      "数据校验与清洗",
+      "汇率与单位换算",
+      "工单流转与回写",
+      "内容审核与折叠",
+      "运单路由与时效",
+      "设备读数与告警",
+      "renderhtml 渲染",
+      "csv 与 json 转换",
+      "账单与对账",
+      "客户与CRM检索",
+      "排班与考勤统计",
+      "权限与审计追踪",
+      "搜索与召回排序",
+      "缓存命中与失效",
+      "消息通知与订阅",
+      "发票与税务校验",
+      "物流轨迹与时间估算",
+      "预算与成本核算"
+    ],
+    "api": {},
+    "judge_max_steps": 5
+  },
+  "agent": {
+    "miniagent": {
+      "_note": "backend=internal 走内置循环；cli.enabled=true 时把解题委托给本机 CLI（命令里用 {prompt}/{workdir}）",
+      "backend": "internal",
+      "context_chars": 120000,
+      "cli": {
+        "enabled": false,
+        "command": "claude -p {prompt}",
+        "timeout": 900
+      }
+    },
+    "max_steps": 40,
+    "judge_max_steps": 5,
+    "api": {},
+    "difficulty": {
+      "levels": {
+        "easy": 0.35,
+        "medium": 0.5,
+        "hard": 0.15
+      },
+      "max_level": 3
+    },
+    "topic3": {
+      "web": {
+        "功能页(登录/列表/表单/仪表盘)": 0.22,
+        "展示页(落地页/详情/作品集)": 0.15,
+        "数据看板": 0.12,
+        "交互动画": 0.1,
+        "3D产品展示": 0.08,
+        "3D场景漫游": 0.07,
+        "3D建筑与自然场景": 0.06,
+        "信息图与可视化": 0.08,
+        "其他": 0.12
+      },
+      "py": {
+        "数据处理与统计": 0.2,
+        "文件与文本处理": 0.16,
+        "配置与JSON解析": 0.12,
+        "orm与sql": 0.1,
+        "网络请求与协议": 0.08,
+        "缓存与过期": 0.06,
+        "日志分析": 0.06,
+        "搜索与倒排": 0.05,
+        "算法": 0.12,
+        "other": 0.05
+      },
+      "js": {
+        "数据处理与统计": 0.2,
+        "文件与文本处理": 0.16,
+        "配置与JSON解析": 0.12,
+        "异步与并发": 0.12,
+        "网络请求": 0.1,
+        "算法": 0.15,
+        "缓存与过期": 0.08,
+        "other": 0.07
+      },
+      "c": {
+        "算法与数据结构": 0.35,
+        "文件与文本处理": 0.25,
+        "指针与内存": 0.15,
+        "字符串处理": 0.15,
+        "边界与异常": 0.1
+      },
+      "rust": {
+        "所有权与生命周期": 0.3,
+        "错误处理": 0.2,
+        "集合与算法": 0.2,
+        "文件IO": 0.15,
+        "trait与泛型": 0.15
+      },
+      "bash": {
+        "环境探测": 0.3,
+        "文件处理": 0.25,
+        "进程管理": 0.2,
+        "日志分析": 0.15,
+        "参数与退出码": 0.1
+      }
+    },
+    "solve_max_steps": 25,
+    "topic": {
+      "py": 0.3,
+      "js": 0.22,
+      "web": 0.16,
+      "java": 0.08,
+      "go": 0.08,
+      "cpp": 0.06,
+      "c": 0.04,
+      "rust": 0.04,
+      "bash": 0.02
+    },
+    "_topic2_note": "排错类 env_fix+env_check=0.68 为主；生成类 env_new+direct=0.20 一份；其余少量。",
+    "topic2": {
+      "env_fix": 0.4,
+      "env_check": 0.4,
+      "env_new": 0.12,
+      "env_read": 0.03,
+      "env_test": 0.03,
+      "other": 0.02
+    }
+  },
+  "run": {
+    "pipeline": "mix",
+    "mode": "sft"
+  },
+  "mix": {
+    "chat": 45,
+    "toolcall": 10,
+    "agent": 45
+  },
+  "mix_ratio": "6:1:3",
+  "_mix_ratio_note": "mix 调度比重：chatcode:toolcall:agent。6:1:3 表示 chat 6 份、toolcall 1 份、agent 3 份；也可用 CLI --ratio 覆盖。调度顺序按比重伪随机抽样。"
+}

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L10,5 L0,9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect width="960" height="540" fill="#f8fafc"/>
+  <text x="32" y="40" font-size="21" font-weight="700" fill="#0f172a">线程轮转机制 · 谁空闲谁跑，平局按轮转起点分散</text>
+  <text x="32" y="62" font-size="12" fill="#64748b">不是严格 round-robin：先比较 inflight / capacity，空闲度相同才用轮转计数打破平局</text>
+
+  <!-- 角色队列 -->
+  <rect x="32" y="90" width="212" height="250" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="50" y="116" font-size="14" font-weight="700" fill="#1d4ed8">角色请求队列</text>
+  <g transform="translate(50,132)">
+    <rect x="0" y="0" width="176" height="44" rx="7" fill="#ffffff" stroke="#bfdbfe"/>
+    <text x="14" y="20" font-size="12" font-weight="600" fill="#1e40af">ask · 出题</text>
+    <text x="14" y="36" font-size="10" fill="#64748b">temp 0.9</text>
+    <rect x="0" y="54" width="176" height="44" rx="7" fill="#ffffff" stroke="#a5f3fc"/>
+    <text x="14" y="74" font-size="12" font-weight="600" fill="#0e7490">solve · 解题</text>
+    <text x="14" y="90" font-size="10" fill="#64748b">temp 0.7</text>
+    <rect x="0" y="108" width="176" height="44" rx="7" fill="#ffffff" stroke="#fed7aa"/>
+    <text x="14" y="128" font-size="12" font-weight="600" fill="#9a3412">judge · 打分</text>
+    <text x="14" y="144" font-size="10" fill="#64748b">temp 0.2</text>
+  </g>
+
+  <!-- 决策逻辑 -->
+  <rect x="286" y="90" width="252" height="250" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="304" y="116" font-size="14" font-weight="700" fill="#0f172a">Pool._next 选择逻辑</text>
+  <rect x="304" y="132" width="216" height="58" rx="7" fill="#f1f5f9"/>
+  <text x="318" y="153" font-size="11.5" font-weight="600" fill="#1e293b">1. 算空闲比例</text>
+  <text x="318" y="173" font-size="11.5" fill="#475569">inflight / capacity 最小优先</text>
+  <rect x="304" y="200" width="216" height="58" rx="7" fill="#f1f5f9"/>
+  <text x="318" y="221" font-size="11.5" font-weight="600" fill="#1e293b">2. 平局轮转起点</text>
+  <text x="318" y="241" font-size="11.5" fill="#475569">_rr 每次 +1，分散到各端点</text>
+  <rect x="304" y="268" width="216" height="56" rx="7" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="318" y="289" font-size="11.5" font-weight="600" fill="#047857">3. 共用信号量</text>
+  <text x="318" y="309" font-size="11" fill="#065f46">三角色共享端点并发额度</text>
+
+  <!-- 端点池示例 -->
+  <rect x="580" y="90" width="348" height="250" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="598" y="116" font-size="14" font-weight="700" fill="#0f172a">端点池示例（多端点历史配置）</text>
+  <g transform="translate(598,132)">
+    <rect x="0" y="0" width="312" height="44" rx="7" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="12" y="19" font-size="11.5" font-weight="600" fill="#1e40af">ds · capacity 10</text>
+    <rect x="12" y="27" width="220" height="8" rx="4" fill="#dbeafe"/><rect x="12" y="27" width="110" height="8" rx="4" fill="#2563eb"/>
+    <text x="286" y="34" font-size="10" text-anchor="middle" fill="#64748b">50%</text>
+
+    <rect x="0" y="52" width="312" height="44" rx="7" fill="#ecfeff" stroke="#a5f3fc"/>
+    <text x="12" y="71" font-size="11.5" font-weight="600" fill="#0e7490">qwenA · capacity 5</text>
+    <rect x="12" y="79" width="220" height="8" rx="4" fill="#cffafe"/><rect x="12" y="79" width="132" height="8" rx="4" fill="#0891b2"/>
+    <text x="286" y="86" font-size="10" text-anchor="middle" fill="#64748b">60%</text>
+
+    <rect x="0" y="104" width="312" height="44" rx="7" fill="#fff7ed" stroke="#fed7aa"/>
+    <text x="12" y="123" font-size="11.5" font-weight="600" fill="#9a3412">qwen112 · capacity 2</text>
+    <rect x="12" y="131" width="220" height="8" rx="4" fill="#ffedd5"/><rect x="12" y="131" width="110" height="8" rx="4" fill="#ea580c"/>
+    <text x="286" y="138" font-size="10" text-anchor="middle" fill="#64748b">50%</text>
+
+    <rect x="0" y="156" width="312" height="44" rx="7" fill="#ecfdf5" stroke="#a7f3d0"/>
+    <text x="12" y="175" font-size="11.5" font-weight="600" fill="#047857">inkling · capacity 2</text>
+    <rect x="12" y="183" width="220" height="8" rx="4" fill="#d1fae5"/><rect x="12" y="183" width="110" height="8" rx="4" fill="#059669"/>
+    <text x="286" y="190" font-size="10" text-anchor="middle" fill="#64748b">50%</text>
+  </g>
+
+  <line x1="244" y1="215" x2="282" y2="215" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="538" y1="215" x2="576" y2="215" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- 底部：轮转序列图示 -->
+  <rect x="32" y="366" width="896" height="142" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="50" y="392" font-size="14" font-weight="700" fill="#0f172a">全空闲时的轮转起点（避免全压给容量最大的端点）</text>
+  <g transform="translate(50,410)" font-size="11" text-anchor="middle">
+    <rect x="0" y="0" width="120" height="40" rx="6" fill="#eff6ff" stroke="#bfdbfe"/><text x="60" y="24" fill="#1e40af">t1 → ds</text>
+    <rect x="140" y="0" width="120" height="40" rx="6" fill="#ecfeff" stroke="#a5f3fc"/><text x="200" y="24" fill="#0e7490">t2 → qwenA</text>
+    <rect x="280" y="0" width="120" height="40" rx="6" fill="#fff7ed" stroke="#fed7aa"/><text x="340" y="24" fill="#9a3412">t3 → qwen112</text>
+    <rect x="420" y="0" width="120" height="40" rx="6" fill="#ecfdf5" stroke="#a7f3d0"/><text x="480" y="24" fill="#047857">t4 → inkling</text>
+    <rect x="560" y="0" width="120" height="40" rx="6" fill="#eff6ff" stroke="#bfdbfe"/><text x="620" y="24" fill="#1e40af">t5 → ds</text>
+    <rect x="700" y="0" width="120" height="40" rx="6" fill="#ecfeff" stroke="#a5f3fc"/><text x="760" y="24" fill="#0e7490">t6 → qwenA</text>
+  </g>
+  <text x="50" y="480" font-size="11.5" fill="#475569">槽位总数 = 各端点 capacity 之和（10 + 5 + 2 + 2 = 19），全开榨干；忙时按空闲比例动态落到最闲端点</text>
+</svg>

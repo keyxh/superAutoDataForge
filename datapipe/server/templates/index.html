@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+{% block title %}样本结果{% endblock %}
+{% block crumb %}<span class="sep">/</span><span>样本结果</span>{% endblock %}
+{% block topbar_right %}<span class="muted" style="font-size:12px">共 <strong id="totalRows">0</strong> 条样本</span>{% endblock %}
+
+{% block head %}
+<style>
+  .res-table{width:100%;border-collapse:collapse}
+  .res-table th,.res-table td{padding:11px 14px;border-bottom:1px solid var(--line-2);font-size:13px;vertical-align:middle;text-align:left}
+  .res-table th{background:var(--surface-2);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);font-weight:700}
+  .res-table tbody tr{cursor:pointer;transition:background .12s}
+  .res-table tbody tr:hover{background:var(--surface-2)}
+  .res-table tr.pass td:first-child{box-shadow:inset 2px 0 0 var(--ok)}
+  .res-table tr.fail td:first-child{box-shadow:inset 2px 0 0 var(--no)}
+  .rt-idx b{font-family:var(--mono);font-size:12.5px}
+  .res-table th:first-child,.res-table td:first-child{width:58px}
+  .res-table th:nth-child(3),.res-table td:nth-child(3){width:72px;white-space:nowrap}
+  .rt-score{font-family:var(--mono);font-weight:650;font-size:14px}
+  .rt-score.hi{color:var(--ok)}.rt-score.lo{color:var(--no)}
+  .rt-q{max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rt-topic{font-size:12px;color:var(--sub);white-space:nowrap}
+  .rt-rt{font-family:var(--mono);font-size:12px}
+  .rt-src{display:block;font-size:10px;color:var(--sub)}
+  .rt-v{font-weight:700;text-align:center}
+  .rt-v.ok{color:var(--ok)}.rt-v.no{color:var(--no)}
+  .rt-reason{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sub);font-size:12px}
+  .rt-model{font-size:11.5px;color:var(--sub);white-space:nowrap}
+  .rt-time{font-size:11.5px;color:var(--sub);white-space:nowrap}
+  .pg-row{display:flex;align-items:center;gap:8px}
+  .pg-size{padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-size:12.5px}
+  .drawer{position:fixed;inset:0;z-index:80}
+  .drawer-mask{position:absolute;inset:0;background:rgba(17,24,39,.35)}
+  .drawer-panel{position:absolute;top:0;right:0;height:100vh;width:min(940px,95vw);background:var(--surface);
+                display:flex;flex-direction:column;box-shadow:-18px 0 48px rgba(16,24,40,.18)}
+  .drawer-head{display:flex;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);flex:0 0 auto}
+  .drawer-head h2{font-size:16px}
+  .drawer-body{flex:1;overflow:auto;padding:20px 24px 40px}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="app">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">数据合成 · 结果</div>
+      <h1>样本结果</h1>
+      <div class="sub">按批次查看每条样本的产物、评审依据与奖励拆解。点任意一行展开完整轨迹；HTML 直接出预览，Python 可直接运行。</div>
+    </div>
+    <div class="actions">
+      <select id="runSel" class="search" style="width:280px"></select>
+      <a class="btn" id="liveLink" href="#">实时视图</a>
+      <a class="btn" id="reportLink" href="#">HTML 报告</a>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="k">样本总数</div><div class="v" id="sTotal">0</div><div class="foot">当前批次</div></div>
+    <div class="stat"><div class="k">通过</div><div class="v ok" id="sOk">0</div><div class="foot">机器判定合格</div></div>
+    <div class="stat"><div class="k">未过</div><div class="v no" id="sNo">0</div><div class="foot">低于门槛或门控 0</div></div>
+    <div class="stat"><div class="k">通过率</div><div class="v sm" id="sRate">—</div><div class="foot">通过 / 总数</div></div>
+    <div class="stat"><div class="k">平均分</div><div class="v sm" id="sAvg">—</div><div class="foot">百分制</div></div>
+  </div>
+
+  <section class="panel">
+    <div class="filters">
+      <div class="seg" id="flt">
+        <button class="on" data-f="all">全部</button>
+        <button data-f="pass">通过</button>
+        <button data-f="fail">未过</button>
+      </div>
+      <input class="search" id="q" placeholder="搜索题目 / 编号…">
+      <span class="spacer"></span>
+      <span class="muted" id="cnt" style="font-size:12.5px">0 条</span>
+    </div>
+    <div id="resList"><div class="empty">加载中…</div></div>
+    <div class="panel-body" id="resPager" style="padding:12px 20px"></div>
+  </section>
+</div>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-mask" data-act="close"></div>
+  <div class="drawer-panel">
+    <div class="drawer-head">
+      <h2 id="drawerTitle">完整轨迹</h2>
+      <span class="spacer"></span>
+      <button class="btn sm ghost" data-act="close">✕ 关闭</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='render.js') }}"></script>
+<script>
+(function () {
+  var R = window.DPRender;
+  var RUNS = [], RUN = {{ current|tojson }}, rows = [], filtered = [], flt = 'all', query = '';
+  var page = 1, pageSize = 20, openIdx = -1;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (v) { return (v == null || !isFinite(v)) ? '—' : (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, ''); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function scoreClass(v) { return v == null ? '' : (v >= 80 ? 'hi' : (v < 60 ? 'lo' : '')); }
+
+  function loadRuns() {
+    fetch('/api/runs').then(function (r) { return r.json(); }).then(function (d) {
+      RUNS = d.runs || [];
+      var h = '';
+      for (var i = 0; i < RUNS.length; i++) {
+        var x = RUNS[i];
+        h += '<option value="' + esc(x.name) + '"' + (x.name === RUN ? ' selected' : '') + '>'
+           + esc(x.name) + ' · ' + esc(x.pipeline || '') + ' · ' + (x.accepted || 0) + '/' + (x.total || 0) + '</option>';
+      }
+      $('runSel').innerHTML = h || '<option value="">（无批次）</option>';
+      if (!RUN && RUNS.length) { RUN = RUNS[0].name; $('runSel').value = RUN; }
+      syncLinks();
+    }).catch(function () {});
+  }
+
+  function syncLinks() {
+    if (!RUN) return;
+    $('liveLink').href = '/live/' + encodeURIComponent(RUN);
+    $('reportLink').href = '/report/' + encodeURIComponent(RUN);
+  }
+
+  function loadRows() {
+    if (!RUN) { $('resList').innerHTML = '<div class="empty">还没有运行记录</div>'; return; }
+    fetch('/api/samples/' + encodeURIComponent(RUN) + '?limit=3000')
+      .then(function (r) { return r.json(); })
+      .then(function (d) { rows = d.rows || []; page = 1; render(); })
+      .catch(function () { $('resList').innerHTML = '<div class="empty">加载失败</div>'; });
+  }
+
+  function render() {
+    filtered = [];
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i], m = row._meta || {};
+      if (flt === 'pass' && !m.accepted) continue;
+      if (flt === 'fail' && m.accepted) continue;
+      var q = R.questionOf(row);
+      if (query && String(q).toLowerCase().indexOf(query) < 0 && String(m.idx).indexOf(query) < 0) continue;
+      filtered.push(row);
+    }
+
+    var total = filtered.length;
+    var pages = Math.max(1, Math.ceil(total / pageSize));
+    if (page > pages) page = pages;
+    var start = (page - 1) * pageSize;
+    var slice = filtered.slice(start, start + pageSize);
+
+    var head = '<table class="res-table"><thead><tr><th>#</th><th>状态</th><th>分数</th><th>题目</th>'
+             + '<th>主题</th><th>Rtask</th><th>评审</th><th>理由</th><th>时间</th><th></th></tr></thead><tbody>';
+    var body = '';
+    for (var j = 0; j < slice.length; j++) {
+      var row = slice[j], m = row._meta || {}, ok = !!m.accepted;
+      var sc = R.scoreOf(row), cls = scoreClass(sc);
+      var rw = m.reward || {}, tp = (rw.parts || {}).task || {};
+      var q = R.questionOf(row).replace(/[#*`>]/g, ' ').replace(/\s+/g, ' ').trim();
+      var rt = tp.max ? fmt(tp.points) + '/' + fmt(tp.max) : '—';
+      var ja = m.judge_agent || {};
+      var vok = (ja.pass === true || ja.pass === false) ? ja.pass : m.verify_ok;
+      var vtxt = vok === true ? '✓' : (vok === false ? '✗' : '—');
+      var topic = [m.topic1, m.topic2].filter(Boolean).join(' / ') || '—';
+      body += '<tr class="' + (ok ? 'pass' : 'fail') + '" data-idx="' + esc(m.idx) + '">'
+        + '<td class="rt-idx"><b>#' + esc(m.idx) + '</b></td>'
+        + '<td><span class="pill ' + (ok ? 'ok' : 'no') + '">' + (ok ? '通过' : '未过') + '</span></td>'
+        + '<td class="rt-score ' + cls + '">' + (sc != null ? fmt(sc) : '—') + '</td>'
+        + '<td class="rt-q" title="' + esc(q) + '">' + esc(q) + '</td>'
+        + '<td class="rt-topic">' + esc(topic) + '</td>'
+        + '<td class="rt-rt">' + esc(rt) + (tp.source ? '<span class="rt-src">' + esc(tp.source) + '</span>' : '') + '</td>'
+        + '<td class="rt-v ' + (vok === true ? 'ok' : (vok === false ? 'no' : '')) + '">' + vtxt + '</td>'
+        + '<td class="rt-reason" title="' + esc(ja.reason || '') + '">' + esc(ja.reason || '—') + '</td>'
+        + '<td class="rt-time">' + (m.ts ? new Date(m.ts * 1000).toLocaleTimeString('zh-CN', {hour12:false}) : '') + '</td>'
+        + '<td><button class="btn sm ghost">查看</button></td></tr>';
+    }
+    $('resList').innerHTML = total ? (head + body + '</tbody></table>')
+      : '<div class="empty">没有匹配的样本</div>';
+
+    $('cnt').textContent = total + ' 条';
+    $('totalRows').textContent = rows.length;
+    renderStats();
+    renderPager(total, pages);
+
+    var trs = $('resList').querySelectorAll('tr[data-idx]');
+    for (var k = 0; k < trs.length; k++) {
+      trs[k].addEventListener('click', function () { openDrawer(parseInt(this.getAttribute('data-idx'), 10)); });
+    }
+  }
+
+  function renderStats() {
+    var ok = 0, no = 0, sum = 0, n = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var m = rows[i]._meta || {};
+      if (m.accepted) ok++; else no++;
+      var sc = R.scoreOf(rows[i]);
+      if (typeof sc === 'number') { sum += sc; n++; }
+    }
+    $('sTotal').textContent = rows.length;
+    $('sOk').textContent = ok;
+    $('sNo').textContent = no;
+    $('sRate').textContent = rows.length ? Math.round(ok * 100 / rows.length) + '%' : '—';
+    $('sAvg').textContent = n ? fmt(sum / n) : '—';
+  }
+
+  function renderPager(total, pages) {
+    var opts = [20, 50, 100].map(function (n) {
+      return '<option value="' + n + '"' + (n === pageSize ? ' selected' : '') + '>' + n + ' 条/页</option>';
+    }).join('');
+    $('resPager').innerHTML = '<div class="pg-row"><span class="muted">第 ' + page + ' / ' + pages
+      + ' 页 · 共 ' + total + ' 条</span><span class="spacer"></span>'
+      + '<button class="btn sm ghost" data-pg="prev"' + (page <= 1 ? ' disabled' : '') + '>上一页</button>'
+      + '<button class="btn sm ghost" data-pg="next"' + (page >= pages ? ' disabled' : '') + '>下一页</button>'
+      + '<select class="pg-size" id="pgSize">' + opts + '</select></div>';
+    $('resPager').querySelectorAll('[data-pg]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.disabled) return;
+        page += (b.getAttribute('data-pg') === 'next' ? 1 : -1);
+        render();
+      });
+    });
+    var sel = $('pgSize');
+    if (sel) sel.addEventListener('change', function () { pageSize = parseInt(this.value, 10) || 20; page = 1; render(); });
+  }
+
+  function openDrawer(idx) {
+    var row = null;
+    for (var i = 0; i < rows.length; i++) if ((rows[i]._meta || {}).idx === idx) { row = rows[i]; break; }
+    if (!row) return;
+    openIdx = idx;
+    $('drawerTitle').textContent = '完整轨迹 · 样本 #' + idx;
+    $('drawerBody').innerHTML = R.renderDetail(row, idx);
+    $('drawer').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function closeDrawer() {
+    $('drawer').hidden = true; openIdx = -1;
+    document.body.style.overflow = '';
+  }
+  $('drawer').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    if (act === 'close') { closeDrawer(); return; }
+    if (act === 'runcode') { R.runCode(b); return; }
+    if (act === 'copy') {
+      var pre = b.parentNode.parentNode.querySelector('pre');
+      if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent);
+      return;
+    }
+    if (act === 'toggle-frame') {
+      var fr = b.parentNode.parentNode.querySelector('iframe');
+      if (fr) fr.style.display = fr.style.display === 'none' ? 'block' : 'none';
+      return;
+    }
+    if (act === 'human-pass' || act === 'human-reject') {
+      if (openIdx < 0) return;
+      fetch('/api/review/' + encodeURIComponent(RUN) + '/' + openIdx, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ verdict: act === 'human-pass' ? 'pass' : 'reject' })
+      }).then(function () { openDrawer(openIdx); }).catch(function () {});
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && openIdx >= 0) closeDrawer();
+  });
+
+  $('flt').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    this.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); });
+    b.classList.add('on'); flt = b.getAttribute('data-f'); page = 1; render();
+  });
+  $('q').addEventListener('input', function () { query = this.value.trim().toLowerCase(); page = 1; render(); });
+  $('runSel').addEventListener('change', function () { RUN = this.value; syncLinks(); loadRows(); });
+
+  window.DP_API = {
+    runcode: function (code) {
+      return fetch('/api/runcode', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: code })
+      }).then(function (r) { return r.json(); });
+    }
+  };
+
+  loadRuns();
+  loadRows();
+})();
+</script>
+{% endblock %}

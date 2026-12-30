@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Mix dashboard</title>
+<style>
+body {font: 16px system-ui, sans-serif; margin: 3rem auto; max-width: 1000px; padding: 0 1rem}
+table {width:100%; border-collapse:collapse}
+th,td {padding:.7rem; border-bottom:1px solid #ccc; text-align:left}
+button {font: inherit; font-size: .9rem; padding: .3rem .7rem; border-radius: 6px;
+  border: 1px solid #bbb; background: #fafafa; cursor: pointer}
+button:hover {background: #eef2f7}
+button.danger {color: #b3261e; border-color: #e6b4b0}
+.muted {color:#777; font-size:.9rem}
+.head {display:flex; align-items:center; gap:1rem; flex-wrap:wrap}
+</style>
+<div class="head">
+  <h1>Mix</h1>
+  <button id="resetBtn">↻ 回到初始管线</button>
+  <span class="muted" id="msg"></span>
+</div>
+<p id="status"></p>
+<table>
+<thead><tr><th>管线</th><th>计划</th><th>状态</th><th>已完成调度</th><th>通过</th><th>驳回</th><th>错误</th><th>操作</th></tr></thead>
+<tbody id="children"></tbody>
+</table>
+<script>
+const RUN = {{ url_for("api_run", run_id=run)|tojson }}.split('/api/run/')[1].replace(/\/+$/,'');
+const endpoint = {{ url_for("api_run", run_id=run)|tojson }};
+const body = document.getElementById("children");
+const status = document.getElementById("status");
+const msg = document.getElementById("msg");
+function notice(t) { msg.textContent = t; setTimeout(() => { if (msg.textContent === t) msg.textContent = ''; }, 2500); }
+async function act(path, label) {
+  try {
+    const r = await fetch(path, {method: 'POST'});
+    const d = await r.json();
+    notice(label + (d.ok ? ' · 已提交' : ' · 失败：' + (d.error || '')));
+    refresh();
+  } catch (e) { notice(label + ' · 请求失败'); }
+}
+async function refresh() {
+  try {
+    const response = await fetch(endpoint);
+    if (!response.ok) throw new Error(response.status);
+    const {meta} = await response.json();
+    const ratio = meta.ratio ? ' · 比重 ' + meta.ratio : '';
+    status.textContent = (meta.mode || '').toUpperCase() + " · " + (meta.status || '') + ratio
+      + (meta.order ? ' · 调度序 ' + meta.order.join(' → ') : '');
+    body.replaceChildren(...(meta.children || []).map(child => {
+      const row = document.createElement("tr");
+      const line = row.insertCell();
+      if (child.counts || child.stats) {
+        const link = document.createElement("a");
+        link.href = "/live/" + encodeURIComponent(child.run);
+        link.textContent = child.line;
+        line.append(link);
+      } else line.textContent = child.line;
+      const counts = child.counts || {};
+      for (const value of [child.n + (child.line === "toolcall" ? " 个环境" : " 个任务"),
+        child.status + (child.left != null && child.left > 0 ? ('（余 ' + child.left + '）') : ''),
+        child.stats?.jobs_done ?? 0, counts.accepted ?? 0, counts.rejected ?? 0,
+        child.error || child.stats?.error || 0]) row.insertCell().textContent = value;
+      const op = row.insertCell();
+      const b = document.createElement("button");
+      b.className = 'danger';
+      b.textContent = '退出本管线';
+      b.disabled = child.status === 'exited' || child.status === 'finished' || child.status === 'error';
+      b.onclick = () => act('/api/mix/' + encodeURIComponent(RUN) + '/exit/' + encodeURIComponent(child.line), child.line + ' 退出');
+      op.append(b);
+      return row;
+    }));
+  } catch (e) {
+    status.textContent = "读取运行状态失败";
+  }
+  setTimeout(refresh, 2000);
+}
+document.getElementById('resetBtn').onclick = () => act('/api/mix/' + encodeURIComponent(RUN) + '/reset', '回到初始管线');
+refresh();
+</script>
+</html>

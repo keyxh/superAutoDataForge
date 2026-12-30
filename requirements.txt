@@ -1,0 +1,5 @@
+# VR 数据合成管线依赖
+# 用户约定：不自动安装，由用户自行 pip install -r requirements.txt
+openai>=1.0.0
+httpx>=0.27.0
+flask>=3.0.0
