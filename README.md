@@ -3,7 +3,21 @@
 
 先说清楚：这是过期版本，我手上已经有更好的系统了。这套代码能跑、能出样本，但打分一致性、主题覆盖和静态采样闭环都有明显毛病，留在这里当思路记录和可复现基线，别当成品看。详细的问题清单写在 [设计说明](docs/design.md)。
 
-参考 Liquid（李天泽）的合成系统设计分享和 Ornith 数据合成系统（只参考出题）的管线，自己搭了一套：0 人工 judge，人只改配置定方向，出题、解题、打分、分流全交给模型。所谓 RL 打分思路，实际落在 SFT + RL 的静态采样上，分数只用来筛样本，不更新模型参数；接回训练循环是后面的事。
+## 机制
+
+**人只配方向，0 人工 judge。** 语言比例、主题权重、难度、分数门槛、端点并发、答题技能都写在 `config/config.json` 和 `skills/html-aesthetic.md` 里。出题、解题、描述续写、打分、按 `min_score` 分流到 `accepted.jsonl` / `rejected.jsonl` 全部由模型自主完成，中间没有人工审核。看板里的「通过 / 驳回」按钮和 `review.jsonl` 只是运维兜底，不算质检链路。
+
+**RL 打分思路落在 SFT + RL 的静态采样上。** 同一题按角色调 ask / solve / judge，judge 按任务完成、质量、格式、风格、思考、步数等维度算分；过线就留样，分数只决定进哪个文件，不回传更新模型参数。这不是在线 RL，要改造成自动训练系统，还得在后面补周期性训练和回归评测。参考 Liquid（李天泽）的合成系统设计分享和 Ornith 数据合成系统（Ornith 只参考出题）的管线组织方式，借的是分段和出题思路，不是代码。
+
+![0 人工 judge 的合成闭环](docs/synthetic-loop.svg)
+
+**线程轮转。** `pool` 模式下请求按 `inflight / capacity` 挑当前最闲的端点；全空闲时按轮转起点分散，避免容量最大的端点把请求全吃掉。ask / solve / judge 共用同一端点的并发信号量，一个端点的 `concurrency` 是三个角色共享的总额度，不会 ask 占满后又额外给 judge 开一份。
+
+![端点池轮转](docs/thread-round-robin.svg)
+
+**手动线程配置。** `models.<name>.concurrency`（也认 `thread`）求和得到池容量，构成 `RunContext.slots`，再由 `ThreadPoolExecutor(max_workers=slots)` 起任务线程；`common.slots` 或 `--slots` 可以覆盖这个总数。调并发只改各端点的 `concurrency`，想临时压并发用 `--slots`。
+
+![手动线程配置](docs/thread-config.svg)
 
 ![看板实际运行截图：agent 批次 35 题、34 通过、均分 90.8](docs/dashboard.png)
 
