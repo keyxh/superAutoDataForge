@@ -112,6 +112,7 @@
 | `docs/dashboard.png` | 真实看板截图：agent 批次 35 题 / 34 通过 / 均分 90.8 |
 | `docs/thread-round-robin.png` | 机制图：端点池轮转 |
 | `docs/thread-config.png` | 机制图：并发槽位怎么配 |
+| `docs/social-preview.png` | 1280×640 社交分享卡片，发链接配图、上传仓库 Social preview |
 
 ## 常见提问怎么回
 
@@ -133,13 +134,26 @@ A：出题环节参考了 Ornith；整体分段和迭代思路参考了李天泽
 **Q：为什么叫 superAutoDataForge？**
 A：Auto + Data + Forge，自动造数据。和作者另一个项目名一个系列。
 
+## 涨 Star 打法（按优先级）
+
+1. **仓库门面先补齐**（网页设置，10 分钟）：About 一句话保持现状；Topics 填 `synthetic-data` `data-synthesis` `llm` `vr` `sft` `agent` `tool-calling` `data-generation` `distillation` `training-data` `python`；Settings → Social preview 上传 `docs/social-preview.png`；打一个 `v1.0.0` Release。
+2. **模型卡反向导流**（最有效）：四个已开源模型的 Hugging Face / ModelScope 模型卡里加一句「训练数据由 superAutoDataForge 合成：https://github.com/keyxh/superAutoDataForge」。看模型的人正好是目标用户。
+3. **中文社区首发**：V2EX「分享创造」、即刻、小红书、知乎想法、掘金，标题带痛点（「不想养标注团队，用 0 人工 judge 的管线自己造训练数据」），配 `docs/social-preview.png` 或 `docs/synthetic-loop.png` 首图，文案照抄上面模板。同一篇内容别在多个群反复刷。
+4. **海外同步**：X 发英文推（模板见上），Reddit `r/LocalLLaMA`、`r/MachineLearning` 和 Hacker News 的 Show HN 可以各发一次，标题用 `Show HN: Unattended LLM data synthesis with zero human judges`，正文直接贴仓库链接和一句已知限制。
+5. **投稿开源榜**：HelloGitHub、GitHubDaily、AI 工具集这类聚合号/周刊，附一段 100 字简介 + 首图 + 联系方式，被收录一次能带一波稳定流量。
+6. **留存与转化**：有人在 issue / 评论提问当晚回复；star 过 50 后加 README 首屏「Star History」图；定期把新产出（新模型、新数据批次）更新到 README「用这套数据训的模型」。
+
+**节奏建议**：先朋友圈/群拿前 20–30 个初始 star（GitHub Trending 看短时增量），同一天集中发社区，首图统一用 `docs/social-preview.png`。别买 star，别群发 spam。
+
 ## 发布前检查
 
 - [ ] 仓库 About 已填：一句话简介（用仓库当前描述）+ Topics（见上）
+- [ ] Settings → Social preview 已上传 `docs/social-preview.png`
 - [ ] README 图片都能正常显示（GitHub 网页打开检查一遍）
 - [ ] LICENSE 显示 MIT
+- [ ] 四个模型卡已加回链到本仓库
 - [ ] 发布时留联系方式：微信 `Xxxw0329`、邮箱 `xiaohui032901@foxmail.com`
-- [ ] 转发到群里/平台时别只丢链接，带一张主视觉图（`docs/synthetic-loop.png`）
+- [ ] 转发到群里/平台时别只丢链接，带一张首图（`docs/social-preview.png` 或 `docs/synthetic-loop.png`）
 
 ## 运营口径（别越线）
 

@@ -1,5 +1,7 @@
 # superAutoDataForge
 
+[English](README.en.md)
+
 大模型无人值守数据合成工具：自动出题、解题、描述续写与打分筛选，0 人工 judge，产出 SFT / RL 训练数据，人只负责出方向，Agent自动合成完整的多轮对话、多轮toolcall和多轮harness agent数据
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -43,7 +45,7 @@
 
 人只配方向，0 人工 judge：`config/config.json` 和 `skills/html-aesthetic.md` 定语言、主题、难度、分数门槛和端点并发；出题、解题、打分、按 `min_score` 分流全交给模型。RL 打分思路落在 SFT + RL 静态采样，分数只筛样本，不更新参数。
 
-端点池按 `inflight / capacity` 挑最闲的，全空闲时轮转分散；ask / solve / judge 共用端点信号量。并发手配：各端点 `concurrency` 求和得到 `RunContext.slots`，`--slots` 可覆盖。
+端点池按 `inflight / capacity` 挑最闲的，全空闲时轮转分散；ask / solve / judge 共用端点信号量。默认 `schedule: pool` 走多模型轮转，配置模板以 mimo 为例（另带 deepseek、qwen 和本地模型示例）；并发手配：各端点 `concurrency` 求和得到 `RunContext.slots`，`--slots` 可覆盖。
 
 ![线程轮转](docs/thread-round-robin.png)
 
@@ -118,7 +120,7 @@ docs/                   配置手册、运营素材、示意图
 - 微信：`Xxxw0329`（加好友备注：superAutoDataForge）
 - 邮箱：`xiaohui032901@foxmail.com`
 
-问题、建议、合作、想交流数据合成或训练都欢迎联系。
+问题、建议、合作、想交流数据合成或训练都欢迎联系。如果这个项目对你有帮助，点个 Star ⭐ 支持一下。
 
 ## License
 
