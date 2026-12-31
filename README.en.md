@@ -55,4 +55,4 @@ pip install -r requirements.txt
 
 ## License
 
-[MIT](LICENSE)
+[MITNC-1.0](LICENSE) (MIT + No Claude): free to use, modify, distribute and sell for everyone except Anthropic, its affiliates, and Claude-operated systems; derivative works must keep the same exclusion.

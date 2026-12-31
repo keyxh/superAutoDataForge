@@ -150,7 +150,7 @@ A：Auto + Data + Forge，自动造数据。和作者另一个项目名一个系
 - [ ] 仓库 About 已填：一句话简介（用仓库当前描述）+ Topics（见上）
 - [ ] Settings → Social preview 已上传 `docs/social-preview.png`
 - [ ] README 图片都能正常显示（GitHub 网页打开检查一遍）
-- [ ] LICENSE 显示 MIT
+- [ ] LICENSE 显示 MITNC-1.0（GitHub 对自定义协议会显示「View license」）
 - [ ] 四个模型卡已加回链到本仓库
 - [ ] 发布时留联系方式：微信 `Xxxw0329`、邮箱 `xiaohui032901@foxmail.com`
 - [ ] 转发到群里/平台时别只丢链接，带一张首图（`docs/social-preview.png` 或 `docs/synthetic-loop.png`）

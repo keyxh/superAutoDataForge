@@ -4,7 +4,7 @@
 
 大模型无人值守数据合成工具：自动出题、解题、描述续写与打分筛选，0 人工 judge，产出 SFT / RL 训练数据，人只负责出方向，Agent自动合成完整的多轮对话、多轮toolcall和多轮harness agent数据
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-orange.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg)](https://github.com/keyxh/superAutoDataForge/issues)
 
@@ -124,4 +124,4 @@ docs/                   配置手册、运营素材、示意图
 
 ## License
 
-[MIT](LICENSE)
+[MITNC-1.0](LICENSE)（MIT + No Claude）：其他人照常免费使用、修改、商用和分发，唯独 Anthropic 及其关联方、Claude 系产品与爬虫不在授权范围内；衍生作品需保留同样条款。
