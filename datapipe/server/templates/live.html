@@ -435,8 +435,16 @@ body.live-page .drawer-body .review-bar { display: flex; align-items: center; ga
 
   function taskOf(idx) {
     if (!tasks[idx]) {
+      if (!freeSlots.length) {
+        // 固定槽位模式下槽被「已完成但还停在画面上」的旧任务占着：直接顶掉最旧的，别让新任务的事件被丢
+        for (var k = order.length - 1; k >= 0; k--) {
+          var oi = order[k];
+          if (tasks[oi] && tasks[oi].status !== 'active' && paneEls[oi]) removePane(oi);
+          if (freeSlots.length) break;
+        }
+      }
       var el = freeSlots.length ? freeSlots.shift() : null;
-      if (!el) return null;             // 没有空槽：排队等下一个，事件先不画
+      if (!el) return null;             // 真的没有空槽（都在跑）：事件先不画
       el.className = 'term fresh';
       el.setAttribute('data-idx', idx);
       el.querySelector('.term-phase').textContent = '排队';
@@ -635,10 +643,10 @@ body.live-page .drawer-body .review-bar { display: flex; align-items: center; ga
   function tryRemove(t) {
     var el = paneEls[t.idx];
     if (!el) return;
-    // 鼠标停在面板上（正在看）就先留着，离开后 5 秒再回收
+    // 鼠标停在面板上（正在看）就多留一会儿，但最多 3 次（15 秒）——不然只有一个槽时永远不释放
     if (el.matches(':hover') || el._pinned) {
-      setTimeout(function () { tryRemove(t); }, 5000);
-      return;
+      t._hoverKeep = (t._hoverKeep || 0) + 1;
+      if (t._hoverKeep <= 3) { setTimeout(function () { tryRemove(t); }, 5000); return; }
     }
     removePane(t.idx);
     if (!slotsReady && !Object.keys(paneEls).length) $('termsEmpty').hidden = false;
@@ -710,6 +718,7 @@ body.live-page .drawer-body .review-bar { display: flex; align-items: center; ga
     var idx = ev.idx;
     if (idx == null) return;                       // 无主事件（极少）
     var t = taskOf(idx);
+    if (!t) return;
     t.lastTs = ev.ts ? ev.ts * 1000 : Date.now();
     t.events.push(ev);
     if (t.events.length > MAX_LINES) t.events.shift();
