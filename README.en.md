@@ -31,9 +31,9 @@ More diagrams and details (Chinese): [README.md](README.md), config reference: [
 
 | Model | ModelScope | Hugging Face |
 | --- | --- | --- |
-| LFM2.5-24B-A2B-8K-Agent-LoRA | [WWWHHX](https://www.modelscope.cn/models/WWWHHX/LFM2.5-24B-A2B-8K-Agent-LoRA) | [wh-wh-wh](https://huggingface.co/wh-wh-wh/LFM2.5-24B-A2B-8K-Agent-LoRA) |
-| Qwen3.6-35B-A3B-8K-Agent-LoRA | [WWWHHX](https://www.modelscope.cn/models/WWWHHX/Qwen3.6-35B-A3B-8K-Agent-LoRA) | [wh-wh-wh](https://huggingface.co/wh-wh-wh/Qwen3.6-35B-A3B-8K-Agent-LoRA) |
-| Qwen3.8-27B-8K-Agent-LoRA | [WWWHHX](https://www.modelscope.cn/models/WWWHHX/Qwen3.8-27B-8K-Agent-LoRA) | [wh-wh-wh](https://huggingface.co/wh-wh-wh/Qwen3.8-27B-8K-Agent-LoRA) |
+| LFM2.5-24B-A2B-gguf-train-agent-lora | [WWWHHX](https://www.modelscope.cn/models/WWWHHX/LFM2.5-24B-A2B-gguf-train-agent-lora) | [wh-wh-wh](https://huggingface.co/wh-wh-wh/LFM2.5-24B-A2B-gguf-train-agent-lora) |
+| Qwen3.6-35B-A3B-gguf-train-agent-lora | [WWWHHX](https://www.modelscope.cn/models/WWWHHX/Qwen3.6-35B-A3B-gguf-train-agent-lora) | [wh-wh-wh](https://huggingface.co/wh-wh-wh/Qwen3.6-35B-A3B-gguf-train-agent-lora) |
+| Qwen3.8-27B-gguf-train-agent-lora | [WWWHHX](https://www.modelscope.cn/models/WWWHHX/Qwen3.8-27B-gguf-train-agent-lora) | [wh-wh-wh](https://huggingface.co/wh-wh-wh/Qwen3.8-27B-gguf-train-agent-lora) |
 | Qwen3.5-4B-Loop | [WWWHHX](https://www.modelscope.cn/models/WWWHHX/Qwen3.5-4B-Loop) | [wh-wh-wh](https://huggingface.co/wh-wh-wh/Qwen3.5-4B-Loop) |
 
 ## Quick start
