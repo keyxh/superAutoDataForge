@@ -66,6 +66,12 @@
 | Qwen3.8-27B-gguf-train-agent-lora | [WWWHHX](https://www.modelscope.cn/models/WWWHHX/Qwen3.8-27B-gguf-train-agent-lora) | [wh-wh-wh](https://huggingface.co/wh-wh-wh/Qwen3.8-27B-gguf-train-agent-lora) |
 | Qwen3.5-4B-Loop | [WWWHHX](https://www.modelscope.cn/models/WWWHHX/Qwen3.5-4B-Loop) | [wh-wh-wh](https://huggingface.co/wh-wh-wh/Qwen3.5-4B-Loop) |
 
+合成出的数据集：
+
+| 数据集 | ModelScope | Hugging Face |
+| --- | --- | --- |
+| Lingyue-SFT-8K-16K | [WWWHHX](https://www.modelscope.cn/datasets/WWWHHX/Lingyue-SFT-8K-16K) | [wh-wh-wh](https://huggingface.co/datasets/wh-wh-wh/Lingyue-SFT-8K-16K) |
+
 ## 快速开始
 
 WSL Ubuntu，Python 3.10+：

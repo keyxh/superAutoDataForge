@@ -36,6 +36,12 @@ More diagrams and details (Chinese): [README.md](README.md), config reference: [
 | Qwen3.8-27B-gguf-train-agent-lora | [WWWHHX](https://www.modelscope.cn/models/WWWHHX/Qwen3.8-27B-gguf-train-agent-lora) | [wh-wh-wh](https://huggingface.co/wh-wh-wh/Qwen3.8-27B-gguf-train-agent-lora) |
 | Qwen3.5-4B-Loop | [WWWHHX](https://www.modelscope.cn/models/WWWHHX/Qwen3.5-4B-Loop) | [wh-wh-wh](https://huggingface.co/wh-wh-wh/Qwen3.5-4B-Loop) |
 
+Synthesized dataset:
+
+| Dataset | ModelScope | Hugging Face |
+| --- | --- | --- |
+| Lingyue-SFT-8K-16K | [WWWHHX](https://www.modelscope.cn/datasets/WWWHHX/Lingyue-SFT-8K-16K) | [wh-wh-wh](https://huggingface.co/datasets/wh-wh-wh/Lingyue-SFT-8K-16K) |
+
 ## Quick start
 
 WSL Ubuntu, Python 3.10+:
